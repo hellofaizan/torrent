@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { Readable } from "node:stream";
 import type { NextRequest } from "next/server";
 import { findTorrent } from "@/lib/engine";
+import { localOrigin } from "@/lib/probe";
 import { playbackMode } from "@/lib/stream";
 
 // Plays a torrent file in the browser while it downloads.
@@ -17,10 +18,11 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ hash: strin
 
   const { native, copyVideo } = playbackMode(t.name, file.name);
   if (native && req.nextUrl.searchParams.get("mode") !== "transcode") {
-    return Response.redirect(new URL(`/api/files/${hash}/${index}`, req.url), 307);
+    // relative redirect: req.url holds the bind address (0.0.0.0), which remote browsers can't reach
+    return new Response(null, { status: 307, headers: { location: `/api/files/${hash}/${index}` } });
   }
   const start = Math.max(0, Number(req.nextUrl.searchParams.get("start")) || 0);
-  const input = `http://127.0.0.1:${req.nextUrl.port || 3000}/api/files/${hash}/${index}`;
+  const input = `${localOrigin(req.nextUrl.port)}/api/files/${hash}/${index}`;
 
   const args = [
     "-hide_banner", "-loglevel", "error",

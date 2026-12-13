@@ -187,20 +187,20 @@ export default function App() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#0b0d12] text-zinc-100">
       <header className="sticky top-0 z-20 border-b border-white/5 bg-[#0b0d12]/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-          <div className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-4">
+          <div className="flex shrink-0 items-center gap-2 text-lg font-semibold tracking-tight max-[420px]:[&>span:last-child]:hidden">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-500 text-black"><ArrowDownToLine size={18} strokeWidth={2.5} /></span>
             Torrent<span className="text-emerald-400">Finder</span>
           </div>
-          <nav className="ml-auto flex gap-1 text-sm">
-            <button onClick={() => setTab("search")} className={`rounded-md px-3 py-1.5 ${tab === "search" ? "bg-white/10" : "text-zinc-400 hover:text-white"}`}>
-              <Search size={15} className="mr-1.5 inline -mt-0.5" />Search
+          <nav className="ml-auto flex min-w-0 gap-0.5 text-sm sm:gap-1">
+            <button onClick={() => setTab("search")} aria-label="Search" className={`rounded-md px-2.5 py-1.5 sm:px-3 ${tab === "search" ? "bg-white/10" : "text-zinc-400 hover:text-white"}`}>
+              <Search size={15} className="inline -mt-0.5 sm:mr-1.5" /><span className="hidden sm:inline">Search</span>
             </button>
-            <button onClick={() => setTab("watchlist")} className={`rounded-md px-3 py-1.5 ${tab === "watchlist" ? "bg-white/10" : "text-zinc-400 hover:text-white"}`}>
-              <Eye size={15} className="mr-1.5 inline -mt-0.5" />Watchlist{watch.length > 0 ? ` (${watch.length})` : ""}
+            <button onClick={() => setTab("watchlist")} aria-label="Watchlist" className={`rounded-md px-2.5 py-1.5 sm:px-3 ${tab === "watchlist" ? "bg-white/10" : "text-zinc-400 hover:text-white"}`}>
+              <Eye size={15} className="inline -mt-0.5 sm:mr-1.5" /><span className="hidden sm:inline">Watchlist</span>{watch.length > 0 ? <span className="ml-1">{watch.length}</span> : null}
             </button>
-            <button onClick={() => setTab("downloads")} className={`flex items-center gap-2 rounded-md px-3 py-1.5 ${tab === "downloads" ? "bg-white/10" : "text-zinc-400 hover:text-white"}`}>
-              <Download size={15} />Downloads
+            <button onClick={() => setTab("downloads")} aria-label="Downloads" className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 sm:gap-2 sm:px-3 ${tab === "downloads" ? "bg-white/10" : "text-zinc-400 hover:text-white"}`}>
+              <Download size={15} /><span className="hidden sm:inline">Downloads</span>
               {downloads.length > 0 && (
                 <span className="rounded-full bg-emerald-500/20 px-2 text-xs text-emerald-300">
                   {active > 0 ? `${active} · ${fmtSpeed(totalSpeed)}` : downloads.length}
@@ -233,10 +233,10 @@ export default function App() {
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Search a movie, PDF, book, album…"
-                  className="h-12 flex-1 rounded-xl border border-white/10 bg-white/5 px-4 text-base outline-none placeholder:text-zinc-500 focus:border-emerald-400/60"
+                  className="h-12 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-4 text-base outline-none placeholder:text-zinc-500 focus:border-emerald-400/60"
                 />
-                <button className="h-12 rounded-xl bg-emerald-500 px-6 font-medium text-black hover:bg-emerald-400 disabled:opacity-50" disabled={loading}>
-                  {loading ? "Searching…" : <span className="inline-flex items-center gap-2"><Search size={18} />Search</span>}
+                <button className="h-12 shrink-0 rounded-xl bg-emerald-500 px-4 font-medium sm:px-6 text-black hover:bg-emerald-400 disabled:opacity-50" disabled={loading}>
+                  {loading ? <span className="text-sm">…</span> : <span className="inline-flex items-center gap-2"><Search size={18} /><span className="hidden sm:inline">Search</span></span>}
                 </button>
               </form>
               <div className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-2">
@@ -275,7 +275,7 @@ export default function App() {
                 </div>
                 {errors.length > 0 && <p className="mb-3 text-sm text-amber-400">{errors.join(" · ")} (showing results from other sources)</p>}
                 {shown.length === 0 && !loading && <p className="py-16 text-center text-zinc-500">No results. Try different keywords.</p>}
-                <ul className="grid grid-cols-1 gap-3">
+                <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
                   {shown.map((r) => (
                     <ResultCard key={r.id} r={r} cat={cat} onOpen={() => setSelected(r)} onDownload={() => startDownload(r)} onStream={() => startStream(r)} />
                   ))}
@@ -427,7 +427,7 @@ function WatchlistView({
                 {list.length === 0 ? (
                   <p className="text-sm text-zinc-500">{busy ? "Checking…" : "No results yet."}</p>
                 ) : (
-                  <ul className="grid grid-cols-1 gap-3">
+                  <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
                     {list.slice(0, 5).map((r) => (
                       <div key={r.id} className="relative">
                         {(r.added ?? 0) > w.seen && (
@@ -474,16 +474,19 @@ function VideoSurface({ hash, idx, fileProgress, onError }: { hash: string; idx:
   const [drag, setDrag] = useState<number | null>(null);
   const [ui, setUi] = useState(true);
   const [fs, setFs] = useState(false);
+  // Safari (iPhone/iPad/Mac) plays HLS natively but not a chunked fragmented-MP4 pipe.
+  const [canHls] = useState(() => typeof document !== "undefined" && !!document.createElement("video").canPlayType("application/vnd.apple.mpegurl"));
 
   useEffect(() => {
     let off = false;
     fetch(`/api/probe/${hash}/${idx}`)
       .then((r) => r.json())
       .then((j) => !off && setInfo(j))
-      .catch(() => {});
+      .catch(() => canHls && !off && onError());
     return () => {
       off = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hash, idx]);
 
   useEffect(() => {
@@ -500,7 +503,8 @@ function VideoSurface({ hash, idx, fileProgress, onError }: { hash: string; idx:
     return () => document.removeEventListener("fullscreenchange", h);
   }, []);
 
-  const transcode = !!info?.transcode;
+  const hls = canHls && !!info?.transcode;
+  const transcode = !!info?.transcode && !hls;
   const offset = transcode ? start : 0;
   const total = transcode ? (info?.duration ?? offset + Math.max(cur, buf[1])) : vdur || info?.duration || 0;
   const absCur = offset + cur;
@@ -570,7 +574,7 @@ function VideoSurface({ hash, idx, fileProgress, onError }: { hash: string; idx:
     poke();
   };
 
-  const src = `/api/stream/${hash}/${idx}${start > 0 ? `?start=${start.toFixed(1)}` : ""}`;
+  const src = hls ? `/api/hls/${hash}/${idx}/index.m3u8` : `/api/stream/${hash}/${idx}${start > 0 ? `?start=${start.toFixed(1)}` : ""}`;
   const hoverT = hover !== null ? hover * total : 0;
   const showUi = ui || !playing || drag !== null;
 
@@ -580,10 +584,11 @@ function VideoSurface({ hash, idx, fileProgress, onError }: { hash: string; idx:
       tabIndex={0}
       onKeyDown={onKey}
       onMouseMove={poke}
+      onTouchStart={poke}
       onMouseLeave={() => playing && setUi(false)}
       className={`group relative flex items-center justify-center overflow-hidden bg-black outline-none ${fs ? "h-screen w-screen" : "max-h-full max-w-full rounded-lg"} ${showUi ? "" : "cursor-none"}`}
     >
-      <video
+      {(!canHls || info) && <video
         key={`${idx}-${start}`}
         ref={vref}
         src={src}
@@ -603,7 +608,7 @@ function VideoSurface({ hash, idx, fileProgress, onError }: { hash: string; idx:
         onProgress={readBuffered}
         onDurationChange={(e) => setVdur(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)}
         className={fs ? "h-full w-full object-contain" : "max-h-[calc(100vh-10rem)] max-w-full"}
-      />
+      />}
 
       {waiting && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -611,7 +616,7 @@ function VideoSurface({ hash, idx, fileProgress, onError }: { hash: string; idx:
         </div>
       )}
 
-      <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-2 pt-10 transition-opacity ${showUi ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+      <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-10 transition-opacity ${showUi ? "opacity-100" : "pointer-events-none opacity-0"}`}>
         {/* seekbar */}
         <div
           ref={bar}
@@ -724,7 +729,7 @@ function Player({ hash, name, d, onClose, onKeep }: { hash: string; name: string
           <VideoSurface key={idx} hash={hash} idx={idx} fileProgress={file?.progress ?? 0} onError={() => setFailed(true)} />
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3 text-xs text-zinc-400">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-xs text-zinc-400">
         {d && (
           <>
             <span>{Math.round(d.progress * 1000) / 10}% buffered/downloaded</span>
@@ -733,7 +738,7 @@ function Player({ hash, name, d, onClose, onKeep }: { hash: string; name: string
           </>
         )}
         {videos.length > 1 && (
-          <select value={idx ?? ""} onChange={(e) => { setFailed(false); setPicked(Number(e.target.value)); }} className="rounded border border-white/10 bg-[#12151c] px-2 py-1 text-zinc-200">
+          <select value={idx ?? ""} onChange={(e) => { setFailed(false); setPicked(Number(e.target.value)); }} className="max-w-full rounded border border-white/10 bg-[#12151c] px-2 py-1 text-zinc-200">
             {videos.map((f) => (
               <option key={f.index} value={f.index}>
                 {f.name}
@@ -742,7 +747,7 @@ function Player({ hash, name, d, onClose, onKeep }: { hash: string; name: string
           </select>
         )}
         {failed && <span className="text-amber-400">Couldn’t play this file in the browser. Use “Keep &amp; download all” and open it in a media player.</span>}
-        <span className="ml-auto text-zinc-600">MKV/HEVC are converted live, so seeking may be limited at first.</span>
+        <span className="ml-auto hidden text-zinc-600 sm:inline">MKV/HEVC are converted live, so seeking may be limited at first.</span>
       </div>
     </div>
   );
@@ -952,10 +957,10 @@ function DownloadCard({ d, onRemove, onPause, onPlay }: { d: DownloadStatus; onR
   const pct = Math.round(d.progress * 1000) / 10;
   const [open, setOpen] = useState(false);
   return (
-    <li className="rounded-xl border border-white/5 bg-white/[0.03] p-4">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">
+    <li className="min-w-0 rounded-xl border border-white/5 bg-white/[0.03] p-3 sm:p-4">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        <div className="min-w-full flex-1 sm:min-w-0">
+          <p className="break-words font-medium sm:truncate">
             {d.streaming && <span className="mr-2 rounded bg-sky-500/20 px-1.5 text-xs text-sky-300">STREAMING</span>}
             {d.name}
           </p>
@@ -993,7 +998,7 @@ function DownloadCard({ d, onRemove, onPause, onPlay }: { d: DownloadStatus; onR
       </div>
       <div className="mt-2 flex items-center justify-between text-xs text-zinc-500">
         <span>{pct}%</span>
-        <span className="truncate pl-4">Saved to {d.path}</span>
+        <span className="min-w-0 truncate pl-4">Saved to {d.path}</span>
       </div>
       {d.files.length > 0 && (
         <>
@@ -1003,8 +1008,8 @@ function DownloadCard({ d, onRemove, onPause, onPlay }: { d: DownloadStatus; onR
           {open && (
             <ul className="mt-2 divide-y divide-white/5 text-sm">
               {d.files.map((f) => (
-                <li key={f.index} className="flex items-center gap-3 py-1.5">
-                  <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                <li key={f.index} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 py-1.5">
+                  <span className="min-w-full flex-1 break-words sm:min-w-0 sm:truncate">{f.name}</span>
                   <span className="text-zinc-500">{formatBytes(f.length)}</span>
                   <span className="w-12 text-right text-zinc-500">{Math.round(f.progress * 100)}%</span>
                   {isVideo(f.name) && (
